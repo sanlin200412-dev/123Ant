@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Dashboard Pro - Fixed Image</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --main: #ff4757; --dark: #2f3542; --bg: #f1f2f6; }
+        body { font-family: 'Pyidaungsu', sans-serif; background: var(--bg); margin: 0; padding: 15px; }
+        header { text-align: center; padding: 25px; background: white; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 25px; border-bottom: 5px solid var(--main); }
+        
+        /* Grid Design */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .card { 
+            background: white; height: 140px; border-radius: 20px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            text-align: center; padding: 10px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-bottom: 6px solid #ddd;
+        }
+        .card:active { transform: scale(0.95); }
+        .card i { font-size: 38px; margin-bottom: 12px; }
+        .card p { margin: 0; font-weight: bold; font-size: 14px; color: var(--dark); }
+
+        .c1 { border-color: #ff4757; color: #ff4757; }
+        .c2 { border-color: #2e86de; color: #2e86de; }
+        .c3 { border-color: #2ecc71; color: #2ecc71; }
+        .c4 { border-color: #f1c40f; color: #f1c40f; }
+
+        /* Search & List */
+        .search-box { position: relative; margin-bottom: 20px; }
+        .search-box input { width: 100%; padding: 12px 40px; border-radius: 12px; border: 1px solid #ddd; box-sizing: border-box; }
+        .search-box i { position: absolute; left: 15px; top: 14px; color: #aaa; }
+        
+        .sub-list { display: flex; flex-direction: column; gap: 10px; }
+        .sub-item { background: white; padding: 18px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); cursor: pointer; }
+
+        /* Screen */
+        #screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 1000; overflow-y: auto; }
+        .nav-bar { background: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; position: sticky; top: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .form-box { background: white; margin: 15px; padding: 20px; border-radius: 15px; }
+        textarea { width: 100%; height: 100px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
+        .btn-save { background: var(--main); color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; margin-top: 15px; font-weight: bold; cursor: pointer; }
+
+        /* Step Card & Image Fix */
+        .step-card { background: white; margin: 15px; padding: 20px; border-radius: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 6px solid var(--main); }
+        .img-container { width: 100%; margin-top: 15px; border-radius: 10px; overflow: hidden; background: #eee; }
+        .img-container img { width: 100%; display: block; border-radius: 10px; }
+
+        .loader { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.9); z-index: 2000; align-items: center; justify-content: center; flex-direction: column; }
+        .spin { border: 4px solid #f3f3f3; border-top: 4px solid var(--main); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .float-btn { position: fixed; bottom: 30px; right: 30px; background: var(--dark); color: white; width: 60px; height: 60px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 500; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="loader" class="loader"><div class="spin"></div><b>စင့်ခ်လုပ်နေသည်...</b></div>
+
+<header><h2 style="margin:0;">INTERN DASHBOARD</h2></header>
+
+<div class="grid">
+    <div class="card c1" onclick="selectCat('စာရင်းတွက်နည်းများ')"><i class="fas fa-calculator"></i><p>စာရင်းတွက်နည်း</p ></div>
+    <div class="card c2" onclick="selectCat('Reply ဖြေနည်းများ')"><i class="fas fa-reply-all"></i><p>Reply ဖြေနည်း</p ></div>
+    <div class="card c3" onclick="selectCat('Scan ဖတ်နည်းများ')"><i class="fas fa-qrcode"></i><p>Scan ဖတ်နည်း</p ></div>
+    <div class="card c4" onclick="selectCat('ပစ္စည်းစစ်နည်းများ')"><i class="fas fa-box-open"></i><p>ပစ္စည်းစစ်နည်း</p ></div>
+</div>
+
+<div class="search-box" id="search-div" style="display:none;">
+    <i class="fas fa-search"></i>
+    <input type="text" id="q" placeholder="ရှာဖွေရန်..." oninput="searchSub()">
+</div>
+
+<div class="sub-list" id="sub-menu"></div>
+
+<div class="float-btn" id="add-btn" onclick="askSub()">+</div>
+
+<div id="screen">
+    <div class="nav-bar">
+        <button onclick="closeSc()" style="border:none; background:none; font-size:20px;"><i class="fas fa-arrow-left"></i></button>
+        <h4 id="sc-title" style="margin:0;"></h4>
+    </div>
+    <div class="form-box">
+        <textarea id="inp-t" placeholder="လမ်းညွှန်စာသား ရိုက်ပါ..."></textarea>
+        <input type="file" id="inp-f" accept="image/*" style="margin-top:15px; width:100%;">
+        <button class="btn-save" onclick="save()">CLOUD ပေါ်သို့ သိမ်းမည်</button>
+    </div>
+    <div id="step-list"></div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycby6CvZFznnqlcUje9b4K1v2J5Ohu6aOPlo0xtyxiKXLePScCTT5YaKnEsHMpFtFozPjbw/exec';
+    let db = [];
+    let curM = "";
+    let curS = "";
+
+    function init() {
+        toggleL(true);
+        fetch(scriptURL).then(r => r.json()).then(data => {
+            db = data;
+            if(curM) renderSub();
+            toggleL(false);
+        });
+    }
+
+    function selectCat(m) {
+        curM = m;
+        document.getElementById('search-div').style.display = 'block';
+        document.getElementById('add-btn').style.display = 'flex';
+        renderSub();
+    }
+
+    function renderSub() {
+        const menu = document.getElementById('sub-menu');
+        menu.innerHTML = "";
+        const subs = [...new Set(db.filter(i => i.category.startsWith(curM + "|")).map(i => i.category.split("|")[1]))];
+        subs.forEach(s => {
+            const div = document.createElement('div');
+            div.className = 'sub-item';
+            div.setAttribute('data-name', s.toLowerCase());
+            div.innerHTML = `<span>${s}</span><i class="fas fa-chevron-right" style="color:#ccc"></i>`;
+            div.onclick = () => openSc(s);
+            menu.appendChild(div);
+        });
+    }
+
+    function searchSub() {
+        const val = document.getElementById('q').value.toLowerCase();
+        document.querySelectorAll('.sub-item').forEach(el => {
+            el.style.display = el.getAttribute('data-name').includes(val) ? 'flex' : 'none';
+        });
+    }
+
+    function askSub() {
+        const n = prompt("အမည်သစ်ရိုက်ပါ:");
+        if(n) openSc(n);
+    }
+
+    function openSc(s) {
+        curS = s;
+        document.getElementById('screen').style.display = 'block';
+        document.getElementById('sc-title').innerText = s;
+        showSteps();
+    }
+
+    function save() {
+        const t = document.getElementById('inp-t').value;
+        const f = document.getElementById('inp-f').files[0];
+        if(!t && !f) return alert("စာ သို့မဟုတ် ပုံထည့်ပါ");
+        toggleL(true);
+        if(f) {
+            const r = new FileReader();
+            r.onload = (e) => send(curM + "|" + curS, t, e.target.result);
+            r.readAsDataURL(f);
+        } else send(curM + "|" + curS, t, "");
+    }
+
+    function send(c, t, i) {
+        fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ category: c, text: t, img: i }) })
+        .then(() => {
+            document.getElementById('inp-t').value = "";
+            document.getElementById('inp-f').value = "";
+            setTimeout(init, 2500);
+        });
+    }
+
+    function showSteps() {
+        const area = document.getElementById('step-list');
+        area.innerHTML = "";
+        const items = db.filter(i => i.category === (curM + "|" + curS));
+        items.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'step-card';
+            
+            // CRITICAL FIX: Clean the Image Data
+            let finalImg = "";
+            if(item.img && item.img.length > 50) {
+                // Remove extra quotes or HTML-like text if exists
+                let cleanSrc = item.img.replace(/[<>"]/g, "").trim();
+                // Ensure it starts with data:image
+                if(!cleanSrc.startsWith("data:")) {
+                    const findData = item.img.match(/data:image\/[^;]+;base64,[^"]+/);
+                    if(findData) cleanSrc = findData[0];
+                }
+                finalImg = `<div class="img-container">< img src="${cleanSrc}" onerror="this.parentElement.style.display='none'"></div>`;
+            }
+
+            card.innerHTML = `
+                <div style="font-size:12px; font-weight:bold; color:var(--main); margin-bottom:8px;">STEP ${idx+1}</div>
+                <div style="white-space:pre-wrap;">${item.text}</div>
+                ${finalImg}
+            `;
+            area.appendChild(card);
+        });
+    }
+
+    function toggleL(s) { document.getElementById('loader').style.display = s ? 'flex' : 'none'; }
+    function closeSc() { document.getElementById('screen').style.display = 'none'; }
+    init();
+</script>
+</body>
+</html>
